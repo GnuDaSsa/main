@@ -1,0 +1,40 @@
+﻿<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>성남 2036 - 공무원 생존기</title>
+    <style>
+      :root {
+        --bg: #101820;
+        --panel: #1b2a35;
+        --text: #e8f1f8;
+        --accent: #ffd166;
+        --good: #72efdd;
+        --warn: #ff5d73;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at top, #21323d 0%, var(--bg) 60%);
+        color: var(--text);
+        font-family: "Segoe UI", "Noto Sans KR", sans-serif;
+        display: grid;
+        place-items: center;
+      }
+      #game-wrap {
+        width: min(100vw, 960px);
+        height: min(100vh, 540px);
+        border: 3px solid #2d4354;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      }
+      canvas { image-rendering: pixelated; image-rendering: crisp-edges; }
+    </style>
+  </head>
+  <body>
+    <div id="game-wrap"></div>
+    <script src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
