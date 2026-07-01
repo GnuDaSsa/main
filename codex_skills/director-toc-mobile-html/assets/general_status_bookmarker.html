@@ -1,0 +1,1480 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>일반현황 목차 책갈피 자동처리기</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6672;
+      --line: #d9dee6;
+      --accent: #0b6bcb;
+      --accent-weak: #e8f2ff;
+      --ok: #168356;
+      --warn: #a45d00;
+      --bad: #b42318;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .wrap {
+      width: min(1160px, calc(100vw - 32px));
+      margin: 0 auto;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      min-height: 74px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .status-pill {
+      border: 1px solid var(--line);
+      background: #f9fafb;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+
+    main {
+      padding: 24px 0 36px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .panel h2 {
+      margin: 0;
+      padding: 16px 18px 12px;
+      font-size: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .panel-body {
+      padding: 16px 18px 18px;
+    }
+
+    .drop {
+      display: grid;
+      place-items: center;
+      min-height: 158px;
+      border: 1px dashed #9aa6b2;
+      border-radius: 8px;
+      background: #fbfcfe;
+      text-align: center;
+      padding: 18px;
+      cursor: pointer;
+    }
+
+    .drop.drag {
+      border-color: var(--accent);
+      background: var(--accent-weak);
+    }
+
+    .drop strong {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .drop span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .controls {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    label.check {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      color: var(--ink);
+    }
+
+    label.check span {
+      color: var(--muted);
+      font-size: 13px;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--ink);
+      padding: 9px 12px;
+      border-radius: 6px;
+      font: inherit;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .meta {
+      display: grid;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 14px;
+    }
+
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fbfcfe;
+      min-height: 72px;
+    }
+
+    .metric strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1.1;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 9px 8px;
+      text-align: left;
+      vertical-align: top;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      background: #fbfcfe;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 12px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      color: var(--muted);
+    }
+
+    .tag.ok {
+      color: var(--ok);
+      border-color: #b7e2cf;
+      background: #eefaf5;
+    }
+
+    .tag.warn {
+      color: var(--warn);
+      border-color: #f3d19b;
+      background: #fff8e8;
+    }
+
+    .log {
+      max-height: 180px;
+      overflow: auto;
+      background: #111827;
+      color: #dbeafe;
+      padding: 12px;
+      border-radius: 6px;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+    }
+
+    .empty {
+      padding: 30px 16px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 13px;
+      margin: 0 0 12px;
+    }
+
+    @media (max-width: 860px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .top {
+        align-items: flex-start;
+        flex-direction: column;
+        justify-content: center;
+        padding: 14px 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <h1>일반현황 목차 책갈피 자동처리기</h1>
+      <div class="status-pill">로컬 단일 HTML · 서버 업로드 없음 · ZIP HWPX 전용</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <section class="panel">
+        <h2>일반현황 HWPX 처리</h2>
+        <div class="panel-body">
+          <label id="drop" class="drop" for="fileInput">
+            <span>
+              <strong>일반현황 HWPX 파일 선택</strong>
+              <span>ZIP 기반 HWPX만 이 브라우저 안에서 처리합니다.</span>
+            </span>
+          </label>
+          <input id="fileInput" type="file" accept=".hwpx,application/zip">
+
+          <div class="controls">
+            <label class="check">
+              <input id="addReturnLinks" type="checkbox">
+              <span><b>본문 제목에 목차 복귀 링크 추가</b><span>HWPX/PDF 단독 배포 때만 켜세요. 모바일 HTML 뷰어용이면 별도 목차 패널이 있어 보통 필요 없습니다.</span></span>
+            </label>
+            <label class="check">
+              <input id="linkTocItems" type="checkbox" checked>
+              <span><b>목차 항목에 이동 링크 추가</b><span>목차의 제목 텍스트를 해당 책갈피로 연결합니다.</span></span>
+            </label>
+          </div>
+
+          <div class="buttons">
+            <button id="analyzeBtn" type="button" disabled>분석</button>
+            <button id="processBtn" class="primary" type="button" disabled>처리 후 저장</button>
+          </div>
+
+          <div class="meta">
+            <div id="fileName">선택된 파일 없음</div>
+            <div id="supportText">HWP/OLE 파일은 한컴에서 HWPX로 다시 저장한 뒤 사용</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>분석 결과</h2>
+        <div class="panel-body">
+          <div class="summary">
+            <div class="metric"><strong id="metricEntries">0</strong><span>ZIP 항목</span></div>
+            <div class="metric"><strong id="metricToc">0</strong><span>목차 항목</span></div>
+            <div class="metric"><strong id="metricMatched">0</strong><span>본문 매칭</span></div>
+            <div class="metric"><strong id="metricBookmarks">0</strong><span>기존 책갈피</span></div>
+          </div>
+
+            <p class="note">지원 범위: ZIP 기반 HWPX의 목차 항목을 본문 제목에 연결하고, 필요한 책갈피와 HYPERLINK 필드를 로컬에서 생성합니다. HWP/OLE 계열 파일은 한컴에서 HWPX로 정규화한 뒤 넣어야 합니다.</p>
+            <p class="note">자동 감지는 목차의 제목, 페이지 번호, 본문 추정 쪽, 기존 하이퍼링크, 본문 제목 순서를 함께 사용합니다.</p>
+
+          <div id="resultArea" class="empty">HWPX 파일을 선택한 뒤 분석을 실행하세요.</div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-top:18px">
+      <h2>처리 로그</h2>
+      <div class="panel-body">
+        <div id="log" class="log">대기 중</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      file: null,
+      entries: null,
+      analysis: null
+    };
+
+    const el = (id) => document.getElementById(id);
+    const enc = new TextEncoder();
+    const dec = new TextDecoder("utf-8");
+
+    const crcTable = (() => {
+      const table = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) {
+          c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        table[n] = c >>> 0;
+      }
+      return table;
+    })();
+
+    function log(message) {
+      const box = el("log");
+      const now = new Date().toLocaleTimeString("ko-KR", { hour12: false });
+      box.textContent = box.textContent === "대기 중" ? `[${now}] ${message}` : `${box.textContent}\n[${now}] ${message}`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function resetLog() {
+      el("log").textContent = "대기 중";
+    }
+
+    function readU16(view, offset) {
+      return view.getUint16(offset, true);
+    }
+
+    function readU32(view, offset) {
+      return view.getUint32(offset, true);
+    }
+
+    function writeU16(out, offset, value) {
+      out[offset] = value & 255;
+      out[offset + 1] = (value >>> 8) & 255;
+    }
+
+    function writeU32(out, offset, value) {
+      out[offset] = value & 255;
+      out[offset + 1] = (value >>> 8) & 255;
+      out[offset + 2] = (value >>> 16) & 255;
+      out[offset + 3] = (value >>> 24) & 255;
+    }
+
+    function crc32(data) {
+      let c = 0xffffffff;
+      for (let i = 0; i < data.length; i++) {
+        c = crcTable[(c ^ data[i]) & 255] ^ (c >>> 8);
+      }
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    async function inflateRaw(data) {
+      if (!("DecompressionStream" in window)) {
+        throw new Error("이 브라우저는 ZIP 압축 해제를 지원하지 않습니다. 최신 Chrome 또는 Edge를 사용하세요.");
+      }
+      const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+
+    async function deflateRaw(data) {
+      if (!("CompressionStream" in window)) {
+        throw new Error("이 브라우저는 ZIP 압축 생성을 지원하지 않습니다. 최신 Chrome 또는 Edge를 사용하세요.");
+      }
+      const stream = new Blob([data]).stream().pipeThrough(new CompressionStream("deflate-raw"));
+      return new Uint8Array(await new Response(stream).arrayBuffer());
+    }
+
+    function isOleCompoundFile(bytes) {
+      return bytes.length >= 8
+        && bytes[0] === 0xd0
+        && bytes[1] === 0xcf
+        && bytes[2] === 0x11
+        && bytes[3] === 0xe0
+        && bytes[4] === 0xa1
+        && bytes[5] === 0xb1
+        && bytes[6] === 0x1a
+        && bytes[7] === 0xe1;
+    }
+
+    function isZipFile(bytes) {
+      return bytes.length >= 4
+        && bytes[0] === 0x50
+        && bytes[1] === 0x4b
+        && (bytes[2] === 0x03 || bytes[2] === 0x05 || bytes[2] === 0x07)
+        && (bytes[3] === 0x04 || bytes[3] === 0x06 || bytes[3] === 0x08);
+    }
+
+    async function readZip(file) {
+      const buffer = await file.arrayBuffer();
+      const bytes = new Uint8Array(buffer);
+      if (isOleCompoundFile(bytes)) {
+        throw new Error("이 파일은 ZIP 기반 HWPX가 아니라 HWP/OLE 계열입니다. 한컴에서 '다른 이름으로 저장 > HWPX'로 정규화한 뒤 다시 넣어주세요.");
+      }
+      if (!isZipFile(bytes)) {
+        throw new Error("ZIP 기반 HWPX 파일만 처리할 수 있습니다. HWP, PDF, DOCX 파일은 이 단계에 넣을 수 없습니다.");
+      }
+      const view = new DataView(buffer);
+      let eocd = -1;
+      const min = Math.max(0, bytes.length - 66000);
+      for (let i = bytes.length - 22; i >= min; i--) {
+        if (readU32(view, i) === 0x06054b50) {
+          eocd = i;
+          break;
+        }
+      }
+      if (eocd < 0) throw new Error("ZIP 중앙 디렉터리를 찾을 수 없습니다.");
+
+      const total = readU16(view, eocd + 10);
+      const centralOffset = readU32(view, eocd + 16);
+      const entries = new Map();
+      let ptr = centralOffset;
+
+      for (let i = 0; i < total; i++) {
+        if (readU32(view, ptr) !== 0x02014b50) throw new Error("ZIP 중앙 디렉터리 형식이 올바르지 않습니다.");
+        const flags = readU16(view, ptr + 8);
+        const method = readU16(view, ptr + 10);
+        const crc = readU32(view, ptr + 16);
+        const compressedSize = readU32(view, ptr + 20);
+        const size = readU32(view, ptr + 24);
+        const nameLen = readU16(view, ptr + 28);
+        const extraLen = readU16(view, ptr + 30);
+        const commentLen = readU16(view, ptr + 32);
+        const localOffset = readU32(view, ptr + 42);
+        const nameBytes = bytes.slice(ptr + 46, ptr + 46 + nameLen);
+        const name = dec.decode(nameBytes);
+
+        if (readU32(view, localOffset) !== 0x04034b50) throw new Error(`${name}: 로컬 헤더를 찾을 수 없습니다.`);
+        const localNameLen = readU16(view, localOffset + 26);
+        const localExtraLen = readU16(view, localOffset + 28);
+        const dataOffset = localOffset + 30 + localNameLen + localExtraLen;
+        const compressed = bytes.slice(dataOffset, dataOffset + compressedSize);
+        let data;
+        if (method === 0) {
+          data = compressed;
+        } else if (method === 8) {
+          data = await inflateRaw(compressed);
+        } else {
+          throw new Error(`${name}: 지원하지 않는 ZIP 압축 방식입니다. method=${method}`);
+        }
+        if (data.length !== size) throw new Error(`${name}: 압축 해제 크기가 맞지 않습니다.`);
+        entries.set(name, { name, data, compressed, method, crc, flags });
+        ptr += 46 + nameLen + extraLen + commentLen;
+      }
+      return entries;
+    }
+
+    function dosDateTime(date) {
+      const year = Math.max(1980, date.getFullYear());
+      const dosTime = (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2);
+      const dosDate = ((year - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
+      return { dosTime, dosDate };
+    }
+
+    function concatArrays(parts, totalLength) {
+      const out = new Uint8Array(totalLength);
+      let offset = 0;
+      for (const part of parts) {
+        out.set(part, offset);
+        offset += part.length;
+      }
+      return out;
+    }
+
+    async function buildZip(entries) {
+      const now = dosDateTime(new Date());
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      for (const entry of entries.values()) {
+        const nameBytes = enc.encode(entry.name);
+        const data = entry.data;
+        const crc = crc32(data);
+        const method = entry.method === 8 ? 8 : 0;
+        let payload;
+        if (method === 8) {
+          payload = entry.compressed && entry.crc === crc && entry.data.length === data.length
+            ? entry.compressed
+            : await deflateRaw(data);
+        } else {
+          payload = data;
+        }
+
+        const local = new Uint8Array(30 + nameBytes.length);
+        writeU32(local, 0, 0x04034b50);
+        writeU16(local, 4, 20);
+        writeU16(local, 6, 0x0800);
+        writeU16(local, 8, method);
+        writeU16(local, 10, now.dosTime);
+        writeU16(local, 12, now.dosDate);
+        writeU32(local, 14, crc);
+        writeU32(local, 18, payload.length);
+        writeU32(local, 22, data.length);
+        writeU16(local, 26, nameBytes.length);
+        writeU16(local, 28, 0);
+        local.set(nameBytes, 30);
+        localParts.push(local, payload);
+
+        const central = new Uint8Array(46 + nameBytes.length);
+        writeU32(central, 0, 0x02014b50);
+        writeU16(central, 4, 20);
+        writeU16(central, 6, 20);
+        writeU16(central, 8, 0x0800);
+        writeU16(central, 10, method);
+        writeU16(central, 12, now.dosTime);
+        writeU16(central, 14, now.dosDate);
+        writeU32(central, 16, crc);
+        writeU32(central, 20, payload.length);
+        writeU32(central, 24, data.length);
+        writeU16(central, 28, nameBytes.length);
+        writeU16(central, 30, 0);
+        writeU16(central, 32, 0);
+        writeU16(central, 34, 0);
+        writeU16(central, 36, 0);
+        writeU32(central, 38, 0);
+        writeU32(central, 42, offset);
+        central.set(nameBytes, 46);
+        centralParts.push(central);
+
+        offset += local.length + payload.length;
+      }
+
+      const centralOffset = offset;
+      const centralLength = centralParts.reduce((sum, part) => sum + part.length, 0);
+      const end = new Uint8Array(22);
+      writeU32(end, 0, 0x06054b50);
+      writeU16(end, 8, entries.size);
+      writeU16(end, 10, entries.size);
+      writeU32(end, 12, centralLength);
+      writeU32(end, 16, centralOffset);
+
+      const totalLength = offset + centralLength + end.length;
+      return concatArrays([...localParts, ...centralParts, end], totalLength);
+    }
+
+    function xmlDecode(value) {
+      return value
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&apos;/g, "'")
+        .replace(/&amp;/g, "&");
+    }
+
+    function xmlEscape(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function textFromBlock(block) {
+      const chunks = [];
+      const re = /<hp:t(?:\s[^>]*)?>([\s\S]*?)<\/hp:t>|<hp:t\s*\/>/g;
+      let match;
+      while ((match = re.exec(block))) {
+        chunks.push(match[1] ? xmlDecode(match[1]) : "");
+      }
+      return chunks.join("");
+    }
+
+    function compactText(value) {
+      return value.replace(/\s+/g, " ").trim();
+    }
+
+    function isAlphaNumeric(ch) {
+      try {
+        return /[\p{L}\p{N}]/u.test(ch);
+      } catch (_) {
+        return /[0-9A-Za-z가-힣]/.test(ch);
+      }
+    }
+
+    function stripPrivateChars(value) {
+      try {
+        return value.replace(/\p{Co}/gu, "");
+      } catch (_) {
+        return value.replace(/[\ue000-\uf8ff]/g, "");
+      }
+    }
+
+    function trimLeadingMarks(value) {
+      let text = stripPrivateChars(compactText(value.replace(/<hp:[^>]+\/?>/g, " ")));
+      while (text && !isAlphaNumeric(text[0])) text = text.slice(1).trim();
+      return text;
+    }
+
+    function stripNumberPrefix(value) {
+      return value
+        .replace(/^\d{1,2}[.)]\s*/u, "")
+        .replace(/^\d{1,2}\s+(?=[가-힣A-Za-z])/u, "")
+        .replace(/^\d{1,2}(?=(?!차)[가-힣A-Za-z])/u, "")
+        .replace(/^[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+[.)]?\s*/u, "")
+        .trim();
+    }
+
+    function parseTocItemLine(value) {
+      const text = trimLeadingMarks(value);
+      const match = text.match(/^(.{2,180}?)(?:\s*[-–—]{3,}\s*|\s*[.\u00b7ㆍ·]{3,}\s*)(\d{1,4})\s*$/u);
+      if (!match) return null;
+      const title = stripNumberPrefix(trimLeadingMarks(match[1]));
+      if (!title || title.length < 2 || /^\d+$/.test(title)) return null;
+      return { title, page: match[2] };
+    }
+
+    function normalizeTitle(value) {
+      const parsed = parseTocItemLine(value);
+      const raw = parsed ? parsed.title : value;
+      return stripNumberPrefix(trimLeadingMarks(raw))
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function titleKey(value) {
+      const normalized = normalizeTitle(value);
+      let out = "";
+      for (const ch of normalized) {
+        if (isAlphaNumeric(ch)) out += ch.toLowerCase();
+      }
+      return out;
+    }
+
+    function isTableTitleCandidateText(text) {
+      const normalized = normalizeTitle(text);
+      if (!normalized || normalized.length < 2 || normalized.length > 180) return false;
+      if (/^(사업명|시설명|담당팀|구분|연번|부서명|위치|수탁기관|대표자|비고|현황|계|요|담당부서)$/u.test(normalized)) return false;
+      if (/^(기본현황|추진근거|소요예산|주요기능|운영인력 현황|추진경과|현장사진|위치도)$/u.test(normalized)) return false;
+      if (/^\d{1,4}$/.test(normalized)) return false;
+      return /[가-힣A-Za-z]/u.test(normalized);
+    }
+
+    function tableTitleTextFromBlock(block, fallbackText) {
+      const facilityTitle = fallbackText.match(/사\s*업\s*명\s*\(\s*시설명\s*\)\s*(.{2,140}?)\s*담당(?:팀|부서)/u);
+      if (facilityTitle && isTableTitleCandidateText(facilityTitle[1])) return compactText(facilityTitle[1]);
+
+      if (!/<hp:container\b/i.test(block)) return fallbackText;
+      const candidates = [];
+      const subLists = [...block.matchAll(/<hp:subList\b[\s\S]*?<\/hp:subList>/g)];
+
+      for (const subList of subLists) {
+        const paragraphs = [...subList[0].matchAll(/<hp:p\b[\s\S]*?<\/hp:p>/g)];
+        for (const p of paragraphs) {
+          const text = compactText(textFromBlock(p[0]));
+          if (isTableTitleCandidateText(text)) candidates.push(text);
+        }
+      }
+
+      const titleLike = candidates.find((text) => /\(\s*1\s*\/\s*\d+\s*\)/.test(text));
+      if (titleLike) return titleLike;
+      return candidates[0] || fallbackText;
+    }
+
+    function looseKey(value) {
+      return titleKey(value)
+        .replace(/소부업/g, "소부장")
+        .replace(/성남일반산업단지/g, "")
+        .replace(/성남하이테크밸리/g, "")
+        .replace(/성남시/g, "")
+        .replace(/성남/g, "")
+        .replace(/현황/g, "")
+        .replace(/운영/g, "")
+        .replace(/구성/g, "")
+        .replace(/관리/g, "")
+        .replace(/위윈회/g, "위원회")
+        .replace(/위운회/g, "위원회")
+        .replace(/운영위윈회/g, "운영위원회");
+    }
+
+    function levenshtein(a, b) {
+      if (a === b) return 0;
+      if (!a.length) return b.length;
+      if (!b.length) return a.length;
+      const prev = new Array(b.length + 1);
+      const curr = new Array(b.length + 1);
+      for (let j = 0; j <= b.length; j++) prev[j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        curr[0] = i;
+        for (let j = 1; j <= b.length; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+        }
+        for (let j = 0; j <= b.length; j++) prev[j] = curr[j];
+      }
+      return prev[b.length];
+    }
+
+    function similarity(a, b) {
+      const ak = looseKey(a);
+      const bk = looseKey(b);
+      if (!ak || !bk) return 0;
+      if (ak === bk) return 1;
+      if (ak.length >= 5 && bk.includes(ak)) return Math.min(0.96, ak.length / bk.length + 0.18);
+      if (bk.length >= 5 && ak.includes(bk)) return Math.min(0.92, bk.length / ak.length + 0.12);
+      const maxLen = Math.max(ak.length, bk.length);
+      return maxLen ? 1 - (levenshtein(ak, bk) / maxLen) : 0;
+    }
+
+    function firstLineVertPos(block) {
+      const match = block.match(/<hp:lineseg\b[^>]*vertpos="(\d+)"/i);
+      return match ? Number(match[1]) : null;
+    }
+
+    function extractParagraphs(sectionXml, sectionName) {
+      const paragraphs = [];
+      const blocks = [];
+      const re = /<hp:p\b|<\/hp:p>/g;
+      let match;
+      let depth = 0;
+      let start = -1;
+
+      while ((match = re.exec(sectionXml))) {
+        if (match[0].startsWith("<hp:p")) {
+          if (depth === 0) start = match.index;
+          depth += 1;
+        } else if (depth > 0) {
+          depth -= 1;
+          if (depth === 0 && start >= 0) {
+            blocks.push({ start, end: re.lastIndex, block: sectionXml.slice(start, re.lastIndex) });
+            start = -1;
+          }
+        }
+      }
+
+      for (const entry of blocks) {
+        const block = entry.block;
+        const text = compactText(textFromBlock(block));
+        const matchText = tableTitleTextFromBlock(block, text);
+        paragraphs.push({
+          localIndex: paragraphs.length,
+          sectionName,
+          start: entry.start,
+          end: entry.end,
+          block,
+          text,
+          matchText,
+          key: titleKey(text),
+          matchKey: titleKey(matchText),
+          paraPr: ((block.match(/<hp:p\b[^>]*paraPrIDRef="([^"]+)"/) || [])[1]) || "",
+          hasHyperlink: /type="HYPERLINK"/i.test(block),
+          hasBookmark: /<hp:bookmark\b|type="BOOKMARK"/i.test(block),
+          charPr: ((block.match(/<hp:run\b[^>]*charPrIDRef="([^"]+)"/) || [])[1]) || "0",
+          firstVert: firstLineVertPos(block),
+          pageBreak: /pageBreak="1"/i.test(block),
+          pageNo: null
+        });
+      }
+      return paragraphs;
+    }
+
+    function assignEstimatedPages(paragraphs) {
+      let pageNo = 1;
+      let previousVert = null;
+      const resetThreshold = 20000;
+
+      for (const p of paragraphs) {
+        if (previousVert !== null && p.firstVert !== null && p.firstVert + resetThreshold < previousVert) {
+          pageNo += 1;
+        }
+        p.pageNo = pageNo;
+        if (p.firstVert !== null) previousVert = p.firstVert;
+      }
+    }
+
+    function existingBookmarkNames(sectionXmlList) {
+      const names = new Set();
+      const re = /<hp:bookmark\b[^>]*name="([^"]*)"|<hp:fieldBegin\b[^>]*type="BOOKMARK"[^>]*name="([^"]*)"/gi;
+      for (const sectionXml of sectionXmlList) {
+        let match;
+        re.lastIndex = 0;
+        while ((match = re.exec(sectionXml))) names.add(xmlDecode(match[1] || match[2]));
+      }
+      return names;
+    }
+
+    function maxFieldBeginId(sectionXmlList) {
+      let max = 2001976600;
+      const re = /<hp:fieldBegin\b[^>]*id="(\d+)"/gi;
+      for (const sectionXml of sectionXmlList) {
+        let match;
+        re.lastIndex = 0;
+        while ((match = re.exec(sectionXml))) max = Math.max(max, Number(match[1]));
+      }
+      return max;
+    }
+
+    function fieldIdValue(sectionXmlList) {
+      for (const sectionXml of sectionXmlList) {
+        const match = sectionXml.match(/<hp:fieldBegin\b[^>]*type="HYPERLINK"[^>]*fieldid="(\d+)"/i);
+        if (match) return match[1];
+      }
+      return "627600491";
+    }
+
+    function bookmarkFieldIdValue(sectionXmlList) {
+      for (const sectionXml of sectionXmlList) {
+        const match = sectionXml.match(/<hp:fieldBegin\b[^>]*type="BOOKMARK"[^>]*fieldid="(\d+)"/i);
+        if (match) return match[1];
+      }
+      return "627207531";
+    }
+
+    function sectionEntryNames(entries) {
+      return [...entries.keys()]
+        .filter((name) => /^Contents\/section\d+\.xml$/i.test(name))
+        .sort((a, b) => Number(a.match(/section(\d+)\.xml/i)[1]) - Number(b.match(/section(\d+)\.xml/i)[1]));
+    }
+
+    function isTocContextLine(text) {
+      const title = normalizeTitle(text);
+      if (!title) return false;
+      if (/목\s*차/.test(title)) return true;
+      if (/^[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩ]+[.)]?\s*/u.test(trimLeadingMarks(text))) return true;
+      if (/^【.+】$/.test(title)) return true;
+      if (/(국|과|팀)$/.test(title) && title.length <= 20) return true;
+      if (/현황$/.test(title) && title.length <= 20) return true;
+      return false;
+    }
+
+    function startsWithTocBullet(text) {
+      const raw = stripPrivateChars(compactText(text)).trim();
+      return /^[❍○●•∙ㆍ·]/u.test(raw);
+    }
+
+    function startsWithVisibleBullet(text) {
+      const raw = stripPrivateChars(compactText(text)).trim();
+      return /^[❍○●•∙ㆍ·□]/u.test(raw);
+    }
+
+    function detectTocItems(paragraphs) {
+      const tocStartParagraph = paragraphs.find((p) => /목\s*차/.test(normalizeTitle(p.text)));
+      if (!tocStartParagraph) return { tocItems: [], tocStart: -1, tocEnd: -1 };
+
+      const items = [];
+      let pending = null;
+      let missCount = 0;
+      let seenItem = false;
+      let tocEnd = tocStartParagraph.globalIndex;
+
+      for (let i = tocStartParagraph.globalIndex + 1; i < paragraphs.length; i++) {
+        const p = paragraphs[i];
+        const text = compactText(p.text);
+        if (!text) continue;
+
+        const parsed = parseTocItemLine(text);
+        if (parsed) {
+          const title = pending ? normalizeTitle(`${pending.text} ${parsed.title}`) : normalizeTitle(parsed.title);
+          const key = titleKey(title);
+          if (key.length >= 2) {
+            items.push({
+              order: items.length,
+              title,
+              bookmark: title,
+              key,
+              page: parsed.page,
+              source: pending ? "목차 줄 병합" : "목차 항목",
+              paragraphIndex: p.globalIndex,
+              sourceParagraphs: pending ? [pending.globalIndex, p.globalIndex] : [p.globalIndex]
+            });
+            seenItem = true;
+            tocEnd = p.globalIndex;
+          }
+          pending = null;
+          missCount = 0;
+          continue;
+        }
+
+        if (isTocContextLine(text)) {
+          pending = null;
+          missCount = 0;
+          continue;
+        }
+
+        const possibleContinuation = normalizeTitle(text);
+        const wrappedTocStart = startsWithTocBullet(text) && possibleContinuation.length >= 8 && possibleContinuation.length <= 180;
+        if (wrappedTocStart || (!seenItem && possibleContinuation.length >= 6 && possibleContinuation.length <= 180)) {
+          pending = { text: possibleContinuation, globalIndex: p.globalIndex };
+          if (seenItem) missCount = 0;
+          continue;
+        } else {
+          pending = null;
+        }
+
+        if (seenItem) {
+          missCount += 1;
+          if (missCount >= 10) break;
+        }
+      }
+      return { tocItems: items, tocStart: tocStartParagraph.globalIndex, tocEnd };
+    }
+
+    function isListStyleParagraph(p) {
+      return ["24", "257", "258", "259", "478", "504", "505", "722", "723", "724", "725", "726", "727"].includes(p.paraPr || "");
+    }
+
+    function pageNumber(value) {
+      const match = String(value || "").match(/\d{1,4}/);
+      return match ? Number(match[0]) : null;
+    }
+
+    function pageScoreAdjustment(item, p) {
+      const expected = pageNumber(item.page);
+      if (!expected || !p.pageNo) return { ok: true, delta: null, adjustment: 0 };
+
+      const delta = Math.abs(expected - p.pageNo);
+      if (delta <= 1) return { ok: true, delta, adjustment: 34 };
+      if (delta <= 2) return { ok: true, delta, adjustment: 24 };
+      if (delta <= 4) return { ok: true, delta, adjustment: -28 };
+      if (delta <= 7) return { ok: true, delta, adjustment: -62 };
+      return { ok: true, delta, adjustment: -45 };
+    }
+
+    function extraTitleSuffixPenalty(item, p) {
+      const itemKey = item.key;
+      const candidateKey = p.matchKey || p.key;
+      if (!itemKey || !candidateKey || candidateKey === itemKey) return 0;
+      if (candidateKey.includes(itemKey) && !candidateKey.startsWith(itemKey)) return -95;
+      if (!candidateKey.startsWith(itemKey)) return 0;
+
+      const suffixRatio = (candidateKey.length - itemKey.length) / itemKey.length;
+      if (suffixRatio >= 0.55) return -80;
+      if (suffixRatio >= 0.25) return -45;
+      return -20;
+    }
+
+    function structuralScoreAdjustment(item, p) {
+      const candidateKey = p.matchKey || p.key;
+      const exact = candidateKey === item.key;
+      let score = 0;
+
+      if (exact && p.pageBreak) score += 95;
+      else if (p.pageBreak) score += 30;
+
+      if (exact && !startsWithVisibleBullet(p.text)) score += 30;
+      if (isListStyleParagraph(p)) score -= exact ? 20 : 70;
+
+      const prev = normalizeTitle(p.prevText || "");
+      if (/각종\s*현황|시설\s*\(관련기관\)\s*현황/.test(prev)) score -= 90;
+      if (prev === "과별 일반현황") score -= 60;
+      if (prev === "구분") score -= 140;
+      if (exact && p.paraPr === "75") score -= 90;
+
+      if (candidateKey.startsWith(item.key) && /\(1\s*\/\s*\d+\)/.test(p.matchText || p.text)) score += 140;
+      if (candidateKey.startsWith(item.key) && /\([2-9]\s*\/\s*\d+\)/.test(p.matchText || p.text)) score -= 90;
+
+      return score;
+    }
+
+    function candidateScore(item, p, previousTargetIndex) {
+      const candidateText = p.matchText || p.text;
+      const candidateKey = p.matchKey || p.key;
+      if (!candidateKey || candidateKey.length < 2) return -1;
+      if (p.globalIndex <= previousTargetIndex) return -1;
+
+      const sim = similarity(item.title, candidateText);
+      const itemLooseKey = looseKey(item.title);
+      const candidateLooseKey = looseKey(candidateText);
+      const looseMatch = itemLooseKey.length >= 6 && candidateLooseKey.length >= 6
+        && (candidateLooseKey.includes(itemLooseKey) || itemLooseKey.includes(candidateLooseKey));
+      if (sim < 0.6 && !looseMatch) return -1;
+
+      const pageCheck = pageScoreAdjustment(item, p);
+      if (!pageCheck.ok) return -1;
+
+      let score = Math.round(sim * 100);
+      if (candidateKey === item.key) score = 110;
+      else if (item.key.length >= 5 && candidateKey.includes(item.key)) score = Math.max(score, 92);
+      else if (item.key.length >= 8 && item.key.includes(candidateKey) && candidateKey.length >= item.key.length * 0.75) score = Math.max(score, 74);
+      else if (looseMatch) score = Math.max(score, 92);
+
+      if (candidateKey === item.key) score += 90;
+      score += extraTitleSuffixPenalty(item, p);
+      score += structuralScoreAdjustment(item, p);
+      score += pageCheck.adjustment;
+      if (candidateKey.startsWith(item.key)
+        && !/운영위원회|위원회구성/.test(candidateKey)
+        && /건립|운영지원|교육연구시설|개발지원센터|공동연구소|기본시험장|디지털혁신캠퍼스|연구센터/.test(candidateKey)) {
+        score += 110;
+      }
+      if (looseMatch) score += 80;
+      if (isListStyleParagraph(p)) score -= (candidateKey === item.key) ? 10 : 45;
+      if (!startsWithVisibleBullet(candidateText)) score += 12;
+      if (candidateText.length <= item.title.length + 35) score += 8;
+      if (p.paraPr && !isListStyleParagraph(p)) score += 8;
+      return score;
+    }
+
+    function matchTocItems(tocItems, paragraphs, tocEnd) {
+      let previousTargetIndex = tocEnd;
+      return tocItems.map((item) => {
+        const candidates = paragraphs
+          .filter((p) => p.globalIndex > tocEnd && !item.sourceParagraphs.includes(p.globalIndex))
+          .map((p) => ({ p, score: candidateScore(item, p, previousTargetIndex) }))
+          .filter((entry) => entry.score >= 60)
+          .sort((a, b) => b.score - a.score || a.p.globalIndex - b.p.globalIndex);
+
+        const target = candidates[0] ? candidates[0].p : null;
+        if (target) previousTargetIndex = target.globalIndex;
+        return {
+          ...item,
+          targetIndex: target ? target.globalIndex : -1,
+          targetText: target ? (target.matchText || target.text) : "",
+          targetSection: target ? target.sectionName : "",
+          targetPage: target ? target.pageNo : null,
+          pageDelta: target ? pageScoreAdjustment(item, target).delta : null,
+          similarity: target ? similarity(item.title, target.matchText || target.text) : 0,
+          score: target ? candidates[0].score : 0
+        };
+      });
+    }
+
+    function analyzeDocument(entries) {
+      const sectionNames = sectionEntryNames(entries);
+      const sections = sectionNames.map((name) => {
+        const xml = dec.decode(entries.get(name).data);
+        return { name, xml, paragraphs: extractParagraphs(xml, name) };
+      });
+
+      const paragraphs = [];
+      for (const section of sections) {
+        for (const p of section.paragraphs) {
+          p.globalIndex = paragraphs.length;
+          paragraphs.push(p);
+        }
+      }
+      assignEstimatedPages(paragraphs);
+      let previousText = "";
+      for (const p of paragraphs) {
+        p.prevText = previousText;
+        if (p.text) previousText = p.text;
+      }
+
+      const sectionXmlList = sections.map((section) => section.xml);
+      const bookmarks = existingBookmarkNames(sectionXmlList);
+      const toc = detectTocItems(paragraphs);
+      const matched = matchTocItems(toc.tocItems, paragraphs, toc.tocEnd);
+
+      return {
+        sections,
+        paragraphs,
+        bookmarks,
+        tocItems: matched,
+        tocStart: toc.tocStart,
+        tocEnd: toc.tocEnd,
+        existingHyperlinks: sectionXmlList.reduce((sum, xml) => sum + (xml.match(/type="HYPERLINK"/gi) || []).length, 0),
+        existingBookmarks: bookmarks.size
+      };
+    }
+
+    function hyperlinkBeginRun(bookmark, beginId, fieldId, charPr) {
+      return `<hp:run charPrIDRef="${xmlEscape(charPr)}"><hp:ctrl><hp:fieldBegin id="${beginId}" type="HYPERLINK" name="" editable="0" dirty="1" zorder="-1" fieldid="${fieldId}"><hp:parameters cnt="5" name=""><hp:integerParam name="Prop">0</hp:integerParam><hp:stringParam name="Command">?${xmlEscape(bookmark)};0;0;0;</hp:stringParam><hp:stringParam name="Category">HWPHYPERLINK_TYPE_HWP</hp:stringParam><hp:stringParam name="TargetType">HWPHYPERLINK_TARGET_BOOKMARK</hp:stringParam><hp:stringParam name="DocOpenType">HWPHYPERLINK_JUMP_CURRENTTAB</hp:stringParam></hp:parameters></hp:fieldBegin></hp:ctrl></hp:run>`;
+    }
+
+    function hyperlinkEndRun(beginId, fieldId, charPr) {
+      return `<hp:run charPrIDRef="${xmlEscape(charPr)}"><hp:ctrl><hp:fieldEnd beginIDRef="${beginId}" fieldid="${fieldId}" /></hp:ctrl></hp:run>`;
+    }
+
+    function bookmarkBeginRun(bookmark, beginId, fieldId, charPr) {
+      return `<hp:run charPrIDRef="${xmlEscape(charPr)}"><hp:ctrl><hp:fieldBegin id="${beginId}" type="BOOKMARK" name="${xmlEscape(bookmark)}" editable="0" dirty="1" zorder="-1" fieldid="${fieldId}"><hp:parameters cnt="1" name=""><hp:integerParam name="Prop">2</hp:integerParam></hp:parameters></hp:fieldBegin></hp:ctrl></hp:run>`;
+    }
+
+    function insertBeforeLineSeg(block, insertXml) {
+      const idx = block.search(/<hp:linesegarray\b/i);
+      if (idx >= 0) return block.slice(0, idx) + insertXml + block.slice(idx);
+      return block.replace(/<\/hp:p>\s*$/i, insertXml + "</hp:p>");
+    }
+
+    function hasBookmarkInBlock(block, bookmark) {
+      const escaped = xmlEscape(bookmark);
+      const escapedRegex = escaped.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return new RegExp(`<hp:bookmark\\b[^>]*name="${escapedRegex}"`, "i").test(block) ||
+        new RegExp(`<hp:fieldBegin\\b[^>]*type="BOOKMARK"[^>]*name="${escapedRegex}"`, "i").test(block);
+    }
+
+    function wrapRunsInXml(xml, title, beginXml, endXml) {
+      const targetKey = titleKey(title);
+      const runs = [...xml.matchAll(/<hp:run\b[\s\S]*?<\/hp:run>/g)];
+      if (!targetKey || !runs.length) return null;
+
+      let best = null;
+      for (let start = 0; start < runs.length; start++) {
+        let accumulated = "";
+        for (let end = start; end < runs.length; end++) {
+          accumulated += titleKey(textFromBlock(runs[end][0]));
+          if (!accumulated) continue;
+          if (accumulated.includes(targetKey)) {
+            const extra = accumulated.length - targetKey.length;
+            const span = end - start;
+            if (!best || extra < best.extra || (extra === best.extra && span < best.span)) {
+              best = { start, end, extra, span };
+            }
+            break;
+          }
+          if (accumulated.length > targetKey.length + 8) break;
+        }
+      }
+
+      if (!best) return null;
+      const first = runs[best.start];
+      const last = runs[best.end];
+      return xml.slice(0, first.index) + beginXml + xml.slice(first.index, last.index + last[0].length) + endXml + xml.slice(last.index + last[0].length);
+    }
+
+    function wrapRunsInsideSubListTitle(block, title, beginXml, endXml) {
+      const targetKey = titleKey(title);
+      if (!targetKey || !/<hp:subList\b/i.test(block)) return null;
+
+      const subLists = [...block.matchAll(/<hp:subList\b[\s\S]*?<\/hp:subList>/g)];
+      for (const subList of subLists) {
+        const subXml = subList[0];
+        const paragraphs = [...subXml.matchAll(/<hp:p\b[\s\S]*?<\/hp:p>/g)];
+        for (const p of paragraphs) {
+          const paragraphText = compactText(textFromBlock(p[0]));
+          const paragraphTextKey = titleKey(paragraphText);
+          if (!paragraphTextKey.includes(targetKey) && !targetKey.includes(paragraphTextKey)) continue;
+
+          const titleInThisParagraph = paragraphTextKey.includes(targetKey) ? title : paragraphText;
+          const wrappedParagraph = wrapRunsInXml(p[0], titleInThisParagraph, beginXml, endXml);
+          if (!wrappedParagraph) continue;
+
+          const paragraphStart = subList.index + p.index;
+          return block.slice(0, paragraphStart) + wrappedParagraph + block.slice(paragraphStart + p[0].length);
+        }
+      }
+      return null;
+    }
+
+    function wrapRunsAroundTitle(block, title, beginXml, endXml) {
+      if (/<hp:subList\b/i.test(block)) {
+        return wrapRunsInsideSubListTitle(block, title, beginXml, endXml);
+      }
+
+      return wrapRunsInXml(block, title, beginXml, endXml);
+    }
+
+    function addBookmarkToParagraph(block, bookmark, beginId, fieldId, title = bookmark) {
+      if (hasBookmarkInBlock(block, bookmark)) {
+        return block;
+      }
+      const charPr = ((block.match(/<hp:run\b[^>]*charPrIDRef="([^"]+)"/) || [])[1]) || "0";
+      const begin = bookmarkBeginRun(bookmark, beginId, fieldId, charPr);
+      const end = hyperlinkEndRun(beginId, fieldId, charPr);
+      const wrapped = wrapRunsAroundTitle(block, title, begin, end);
+      if (wrapped) return wrapped;
+      if (/<hp:subList\b/i.test(block) || /<hp:tbl\b/i.test(block) || /<hp:container\b/i.test(block)) return block;
+      return insertBeforeLineSeg(block, begin + end);
+    }
+
+    function addHyperlinkAroundParagraph(block, bookmark, beginId, fieldId) {
+      if (/type="HYPERLINK"/i.test(block)) return block;
+      const charPr = ((block.match(/<hp:run\b[^>]*charPrIDRef="([^"]+)"/) || [])[1]) || "0";
+      const begin = hyperlinkBeginRun(bookmark, beginId, fieldId, charPr);
+      const end = hyperlinkEndRun(beginId, fieldId, charPr);
+      const withBegin = block.replace(/(<hp:run\b[^>]*>)/i, begin + "$1");
+      return insertBeforeLineSeg(withBegin, end);
+    }
+
+    function addHyperlinkAroundTocTitle(block, item, bookmark, beginId, fieldId) {
+      if (/type="HYPERLINK"/i.test(block)) return block;
+      const charPr = ((block.match(/<hp:run\b[^>]*charPrIDRef="([^"]+)"/) || [])[1]) || "0";
+      const begin = hyperlinkBeginRun(bookmark, beginId, fieldId, charPr);
+      const end = hyperlinkEndRun(beginId, fieldId, charPr);
+      return wrapRunsAroundTitle(block, item.title, begin, end) || addHyperlinkAroundParagraph(block, bookmark, beginId, fieldId);
+    }
+
+    function addReturnHyperlinkToExistingParagraph(block, tocBookmark, beginId, fieldId, title = "") {
+      if (/type="HYPERLINK"/i.test(block)) return block;
+      const charPr = ((block.match(/<hp:run\b[^>]*charPrIDRef="([^"]+)"/) || [])[1]) || "0";
+      const begin = hyperlinkBeginRun(tocBookmark, beginId, fieldId, charPr);
+      const end = hyperlinkEndRun(beginId, fieldId, charPr);
+      const wrapped = title ? wrapRunsAroundTitle(block, title, begin, end) : null;
+      if (wrapped) return wrapped;
+      const withBegin = block.replace(/(<hp:run\b[^>]*>)/i, begin + "$1");
+      return insertBeforeLineSeg(withBegin, end);
+    }
+
+    function addReturnLink(block, tocBookmark, beginId, fieldId, title = "") {
+      const markerIndex = block.indexOf("[목차]");
+      if (markerIndex >= 0) {
+        const beforeMarker = block.slice(0, markerIndex);
+        const beginStart = beforeMarker.lastIndexOf("<hp:fieldBegin");
+        if (beginStart >= 0) {
+          const beginEnd = block.indexOf("</hp:fieldBegin>", beginStart);
+          if (beginEnd >= 0) {
+            const fieldBegin = block.slice(beginStart, beginEnd);
+            const updated = fieldBegin.replace(
+              /<hp:stringParam name="Command">[\s\S]*?<\/hp:stringParam>/i,
+              `<hp:stringParam name="Command">?${xmlEscape(tocBookmark)};0;0;0;</hp:stringParam>`
+            );
+            return block.slice(0, beginStart) + updated + block.slice(beginEnd);
+          }
+        }
+      }
+
+      if (textFromBlock(block).includes("[목차]")) return block;
+      return addReturnHyperlinkToExistingParagraph(block, tocBookmark, beginId, fieldId, title);
+    }
+
+    function tocReturnBookmarkName(item) {
+      return `목차_${String(item.order + 1).padStart(2, "0")}`;
+    }
+
+    function applyChanges(analysis, options) {
+      const tocBookmark = "목차";
+      const sectionXmlList = analysis.sections.map((section) => section.xml);
+      const fieldId = fieldIdValue(sectionXmlList);
+      const bookmarkFieldId = bookmarkFieldIdValue(sectionXmlList);
+      let nextFieldId = maxFieldBeginId(sectionXmlList) + 1;
+      const currentBookmarks = new Set(analysis.bookmarks);
+      const modified = new Map();
+      const actions = [];
+
+      function modifiedFor(sectionName) {
+        if (!modified.has(sectionName)) modified.set(sectionName, new Map());
+        return modified.get(sectionName);
+      }
+
+      function getBlock(p) {
+        return modifiedFor(p.sectionName).get(p.localIndex) || p.block;
+      }
+
+      function setBlock(p, block) {
+        modifiedFor(p.sectionName).set(p.localIndex, block);
+      }
+
+      if (options.addReturnLinks && analysis.tocStart >= 0 && !currentBookmarks.has(tocBookmark)) {
+        const p = analysis.paragraphs[analysis.tocStart];
+        setBlock(p, addBookmarkToParagraph(getBlock(p), tocBookmark, nextFieldId++, bookmarkFieldId));
+        currentBookmarks.add(tocBookmark);
+        actions.push("목차 책갈피 추가");
+      }
+
+      for (const item of analysis.tocItems) {
+        if (item.targetIndex < 0) continue;
+        const bookmark = item.bookmark || item.title;
+        const target = analysis.paragraphs[item.targetIndex];
+
+        if (!currentBookmarks.has(bookmark)) {
+          const before = getBlock(target);
+          const after = addBookmarkToParagraph(before, bookmark, nextFieldId++, bookmarkFieldId, target.matchText || target.text || bookmark);
+          if (hasBookmarkInBlock(after, bookmark)) {
+            setBlock(target, after);
+            currentBookmarks.add(bookmark);
+            actions.push(`본문 책갈피 추가: ${bookmark}`);
+          } else {
+            actions.push(`본문 책갈피 실패: ${bookmark}`);
+            continue;
+          }
+        }
+
+        if (options.addReturnLinks) {
+          const tocReturnBookmark = tocReturnBookmarkName(item);
+          const tocAnchorIndex = item.sourceParagraphs[0];
+          const tocAnchor = analysis.paragraphs[tocAnchorIndex];
+
+          if (tocAnchor && !currentBookmarks.has(tocReturnBookmark)) {
+            setBlock(tocAnchor, addBookmarkToParagraph(getBlock(tocAnchor), tocReturnBookmark, nextFieldId++, bookmarkFieldId));
+            currentBookmarks.add(tocReturnBookmark);
+            actions.push(`목차 복귀 책갈피 추가: ${tocReturnBookmark}`);
+          }
+
+          setBlock(target, addReturnLink(getBlock(target), tocReturnBookmark, nextFieldId++, fieldId, target.matchText || target.text || bookmark));
+          actions.push(`목차 복귀 링크 확인: ${bookmark}`);
+        }
+
+        if (options.linkTocItems) {
+          for (const sourceIndex of item.sourceParagraphs) {
+            const source = analysis.paragraphs[sourceIndex];
+            setBlock(source, addHyperlinkAroundTocTitle(getBlock(source), item, bookmark, nextFieldId++, fieldId));
+          }
+          actions.push(`목차 링크 확인: ${bookmark}`);
+        }
+      }
+
+      const sectionResults = new Map();
+      for (const section of analysis.sections) {
+        let out = section.xml;
+        const sectionModified = modified.get(section.name);
+        if (sectionModified) {
+          const replacements = [...sectionModified.entries()]
+            .map(([localIndex, block]) => ({ ...section.paragraphs[localIndex], newBlock: block }))
+            .sort((a, b) => b.start - a.start);
+          for (const r of replacements) {
+            out = out.slice(0, r.start) + r.newBlock + out.slice(r.end);
+          }
+        }
+        sectionResults.set(section.name, out);
+      }
+      return { sectionResults, actions };
+    }
+
+    function renderAnalysis(analysis) {
+      el("metricToc").textContent = analysis.tocItems.length;
+      el("metricMatched").textContent = analysis.tocItems.filter((item) => item.targetIndex >= 0).length;
+      el("metricBookmarks").textContent = analysis.existingBookmarks;
+
+      if (!analysis.tocItems.length) {
+        el("resultArea").className = "empty";
+        el("resultArea").textContent = "목차 항목을 찾지 못했습니다.";
+        return;
+      }
+
+      const rows = analysis.tocItems.map((item) => {
+        const status = item.targetIndex >= 0 ? '<span class="tag ok">매칭</span>' : '<span class="tag warn">대상 없음</span>';
+        const pageInfo = item.targetPage ? `추정 ${item.targetPage}쪽${item.pageDelta !== null ? `, 차이 ${item.pageDelta}` : ""}` : "쪽 미확인";
+        const target = item.targetText ? `${item.targetSection}: ${item.targetText} (${pageInfo}, ${Math.round((item.similarity || 0) * 100)}%, 점수 ${item.score || 0})` : "-";
+        return `<tr><td>${xmlEscape(item.title)}</td><td>${xmlEscape(item.page || "-")}</td><td>${xmlEscape(item.source)}</td><td>${xmlEscape(target)}</td><td>${status}</td></tr>`;
+      }).join("");
+
+      el("resultArea").className = "";
+      el("resultArea").innerHTML = `<table><thead><tr><th style="width:24%">목차 제목</th><th style="width:10%">쪽</th><th style="width:14%">감지</th><th>본문 후보</th><th style="width:12%">상태</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+
+    async function analyzeFile() {
+      if (!state.file) return;
+      resetLog();
+      log("HWPX ZIP 읽는 중");
+      state.entries = await readZip(state.file);
+      el("metricEntries").textContent = state.entries.size;
+      const sectionNames = sectionEntryNames(state.entries);
+      if (!sectionNames.length) throw new Error("Contents/section*.xml을 찾을 수 없습니다.");
+
+      log("목차 상태머신과 본문 제목 분석 중");
+      state.analysis = analyzeDocument(state.entries);
+      renderAnalysis(state.analysis);
+      el("processBtn").disabled = state.analysis.tocItems.filter((item) => item.targetIndex >= 0).length === 0;
+      log(`섹션 ${state.analysis.sections.length}개, 목차 ${state.analysis.tocItems.length}개, 본문 매칭 ${state.analysis.tocItems.filter((item) => item.targetIndex >= 0).length}개`);
+    }
+
+    async function processFile() {
+      if (!state.file) return;
+      if (!state.analysis) await analyzeFile();
+
+      const result = applyChanges(state.analysis, {
+        addReturnLinks: el("addReturnLinks").checked,
+        linkTocItems: el("linkTocItems").checked
+      });
+      for (const [name, xml] of result.sectionResults.entries()) {
+        const entry = state.entries.get(name);
+        state.entries.set(name, { ...entry, data: enc.encode(xml) });
+      }
+
+      log("HWPX 다시 패킹 중");
+      const zipBytes = await buildZip(state.entries);
+      const name = state.file.name.replace(/\.hwpx$/i, "") + "_책갈피완료.hwpx";
+      const url = URL.createObjectURL(new Blob([zipBytes], { type: "application/octet-stream" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      log(`저장 완료: ${name}`);
+      if (result.actions.length) log(result.actions.join("\n"));
+    }
+
+    function setFile(file) {
+      if (!file) return;
+      state.file = file;
+      state.entries = null;
+      state.analysis = null;
+      el("fileName").textContent = `${file.name} (${Math.round(file.size / 1024).toLocaleString("ko-KR")} KB)`;
+      el("analyzeBtn").disabled = false;
+      el("processBtn").disabled = true;
+      el("metricEntries").textContent = "0";
+      el("metricToc").textContent = "0";
+      el("metricMatched").textContent = "0";
+      el("metricBookmarks").textContent = "0";
+      el("resultArea").className = "empty";
+      el("resultArea").textContent = "분석을 실행하세요.";
+      resetLog();
+      log("파일 선택 완료");
+    }
+
+    el("fileInput").addEventListener("change", (event) => setFile(event.target.files[0]));
+    el("analyzeBtn").addEventListener("click", () => analyzeFile().catch((err) => log(`오류: ${err.message}`)));
+    el("processBtn").addEventListener("click", () => processFile().catch((err) => log(`오류: ${err.message}`)));
+
+    const drop = el("drop");
+    drop.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      drop.classList.add("drag");
+    });
+    drop.addEventListener("dragleave", () => drop.classList.remove("drag"));
+    drop.addEventListener("drop", (event) => {
+      event.preventDefault();
+      drop.classList.remove("drag");
+      setFile(event.dataTransfer.files[0]);
+    });
+
+    if (!("DecompressionStream" in window)) {
+      el("supportText").textContent = "이 브라우저는 ZIP 압축 해제를 지원하지 않을 수 있습니다.";
+    }
+  </script>
+</body>
+</html>

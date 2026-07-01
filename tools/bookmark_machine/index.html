@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>일반현황 모바일 HTML 변환</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f7f8fa;
+      --panel: #ffffff;
+      --ink: #1f2933;
+      --muted: #5c6672;
+      --line: #d9dee6;
+      --accent: #0b6bcb;
+      --accent-dark: #075aa8;
+      --ok: #168356;
+      --bad: #b42318;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+    }
+
+    main {
+      width: min(900px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding: 36px 0 48px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      letter-spacing: 0;
+    }
+
+    p { margin: 0; color: var(--muted); }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 22px;
+      margin-top: 16px;
+    }
+
+    .drop {
+      display: grid;
+      place-items: center;
+      min-height: 150px;
+      border: 1px dashed #aeb8c6;
+      border-radius: 8px;
+      background: #fbfcfd;
+      text-align: center;
+      cursor: pointer;
+      padding: 18px;
+    }
+
+    .drop strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 17px;
+    }
+
+    input[type="file"] {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    button {
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      background: var(--accent);
+      color: #fff;
+      min-height: 42px;
+      padding: 0 16px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover { background: var(--accent-dark); }
+    button:disabled {
+      border-color: #b8c4d1;
+      background: #c8d2df;
+      cursor: not-allowed;
+    }
+
+    .file-name, .note {
+      color: var(--muted);
+      font-size: 13px;
+      word-break: break-all;
+    }
+
+    .note { margin-top: 12px; }
+
+    .status { display: none; border-left: 4px solid var(--accent); background: #f2f7fd; }
+    .status[data-state="ok"] { display: block; border-left-color: var(--ok); background: #f1f8f4; }
+    .status[data-state="busy"] { display: block; }
+    .status[data-state="bad"] { display: block; border-left-color: var(--bad); background: #fff5f4; }
+
+    .meter {
+      height: 10px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #d8e2ed;
+      margin-top: 14px;
+    }
+
+    .meter span {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: var(--accent);
+      transition: width 240ms ease;
+    }
+
+    .steps {
+      display: grid;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 28px 1fr;
+      gap: 10px;
+      align-items: start;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .dot {
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: #fff;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .step[data-state="active"] { color: var(--ink); font-weight: 700; }
+    .step[data-state="done"] { color: var(--ok); }
+    .step[data-state="active"] .dot { border-color: var(--accent); color: var(--accent); }
+    .step[data-state="done"] .dot { border-color: var(--ok); background: var(--ok); color: #fff; }
+
+    .log {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 6px;
+      background: #101828;
+      color: #d9e2ef;
+      font-family: "SF Mono", Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      max-height: 180px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+
+    .results {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .result-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--ink);
+      text-decoration: none;
+      background: #fff;
+    }
+
+    .result-link:hover { border-color: #9db9d4; background: #f7fbff; }
+    .result-link small { color: var(--muted); white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>일반현황 모바일 HTML 변환</h1>
+      <p>HWP/HWPX 자료를 넣으면 휴대폰에서 바로 열 수 있는 단일파일 HTML을 만듭니다.</p>
+    </header>
+
+    <section class="card">
+      <label class="drop" for="fileInput">
+        <span>
+          <strong>일반현황 파일 선택</strong>
+          <span>파일은 이 PC 안에서만 처리됩니다.</span>
+        </span>
+      </label>
+      <input id="fileInput" type="file" accept=".hwp,.hwpx,application/zip">
+      <div class="row">
+        <div id="fileName" class="file-name">선택된 파일 없음</div>
+        <button id="runBtn" type="button" disabled>단일파일 HTML 만들기</button>
+      </div>
+      <p class="note">최종 결과는 단일파일 HTML 하나입니다. 내부 처리에는 HWPX, PDF, 이미지 변환이 쓰이지만 다운로드는 모바일 전달용 HTML만 보여줍니다.</p>
+    </section>
+
+    <section id="statusBox" class="card status">
+      <strong id="statusTitle">대기 중</strong>
+      <p id="statusText">파일을 선택해주세요.</p>
+      <div class="meter"><span id="meterFill"></span></div>
+      <div id="steps" class="steps"></div>
+      <div id="log" class="log" hidden></div>
+      <div id="results" class="results"></div>
+    </section>
+  </main>
+
+  <script>
+    const stages = [
+      ["upload", "파일 저장"],
+      ["normalize", "HWPX 정규화"],
+      ["bookmark", "목차 책갈피 생성"],
+      ["validate", "링크 무결성 검사"],
+      ["pdf", "PDF 내보내기"],
+      ["viewer", "페이지 이미지 생성"],
+      ["single", "단일파일 HTML 완성"],
+      ["done", "완료"],
+    ];
+
+    const input = document.getElementById("fileInput");
+    const runBtn = document.getElementById("runBtn");
+    const fileName = document.getElementById("fileName");
+    const statusBox = document.getElementById("statusBox");
+    const statusTitle = document.getElementById("statusTitle");
+    const statusText = document.getElementById("statusText");
+    const meterFill = document.getElementById("meterFill");
+    const steps = document.getElementById("steps");
+    const log = document.getElementById("log");
+    const results = document.getElementById("results");
+
+    function formatSize(bytes) {
+      if (bytes > 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+      if (bytes > 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${bytes} B`;
+    }
+
+    function setStatus(state, title, text, percent = 0) {
+      statusBox.dataset.state = state;
+      statusTitle.textContent = title;
+      statusText.textContent = text;
+      meterFill.style.width = `${percent}%`;
+    }
+
+    function renderSteps(activeStage) {
+      const activeIndex = stages.findIndex(([key]) => key === activeStage);
+      steps.replaceChildren(...stages.map(([key, label], index) => {
+        const row = document.createElement("div");
+        row.className = "step";
+        row.dataset.state = index < activeIndex || activeStage === "done" ? "done" : index === activeIndex ? "active" : "pending";
+        row.innerHTML = `<span class="dot">${index + 1}</span><span>${label}</span>`;
+        return row;
+      }));
+    }
+
+    function renderResults(items) {
+      results.replaceChildren();
+      for (const item of items || []) {
+        const link = document.createElement("a");
+        link.className = "result-link";
+        link.href = item.url;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.innerHTML = `<span>${item.label}<br><small>${item.name}</small></span><small>${formatSize(item.size)}</small>`;
+        results.appendChild(link);
+      }
+    }
+
+    async function poll(job) {
+      while (true) {
+        const response = await fetch(`/api/status/${job}`);
+        const payload = await response.json();
+        if (!response.ok || !payload.ok) throw new Error(payload.error || "상태 조회 실패");
+
+        const state = payload.done ? (payload.jobOk ? "ok" : "bad") : "busy";
+        setStatus(state, payload.done ? (payload.jobOk ? "완료" : "처리 실패") : "처리 중", payload.message, payload.percent || 0);
+        renderSteps(payload.stage);
+        log.hidden = false;
+        log.textContent = (payload.logs || []).join("\n");
+        log.scrollTop = log.scrollHeight;
+
+        if (payload.done) {
+          if (!payload.jobOk) throw new Error(payload.error || "처리 실패");
+          const metrics = payload.result?.linkMetrics || {};
+          statusText.textContent = `모바일 전달용 단일파일 HTML이 완성되었습니다. 책갈피 ${metrics.bookmarks || 0}개, 하이퍼링크 ${metrics.hyperlinks || 0}개를 반영했습니다.`;
+          renderResults(payload.result?.outputs || []);
+          return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+      }
+    }
+
+    input.addEventListener("change", () => {
+      const file = input.files && input.files[0];
+      runBtn.disabled = !file;
+      fileName.textContent = file ? `${file.name} (${formatSize(file.size)})` : "선택된 파일 없음";
+      results.replaceChildren();
+      log.hidden = true;
+      if (file) {
+        setStatus("ok", "파일 선택 완료", "단일파일 HTML 만들기를 누르면 변환을 시작합니다.", 0);
+        renderSteps("upload");
+      }
+    });
+
+    runBtn.addEventListener("click", async () => {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      runBtn.disabled = true;
+      results.replaceChildren();
+      setStatus("busy", "작업 등록 중", "파일을 서버 작업 큐에 넣고 있습니다.", 2);
+      renderSteps("upload");
+
+      const form = new FormData();
+      form.append("file", file);
+      try {
+        const response = await fetch("/api/start", { method: "POST", body: form });
+        const payload = await response.json();
+        if (!response.ok || !payload.ok) throw new Error(payload.error || "작업 시작 실패");
+        await poll(payload.job);
+      } catch (error) {
+        setStatus("bad", "처리 실패", error.message || String(error), 100);
+      } finally {
+        runBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
